@@ -169,6 +169,10 @@ class AboutContent(models.Model):
     heading = models.CharField(max_length=180, blank=True)
     introduction = models.TextField(blank=True)
     description = models.TextField(blank=True)
+    profile_image_url = models.URLField(
+        blank=True,
+        help_text="Paste a direct image URL or Google Drive share link. Drive images must be shared as Anyone with the link. If blank, the uploaded image is used.",
+    )
     profile_image = models.ImageField(upload_to="about/", blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 

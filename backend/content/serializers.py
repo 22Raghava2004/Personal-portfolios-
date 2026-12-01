@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Project, Skill, Post, AboutContent, SiteProfile
+from .models import Project, Skill, Post, AboutContent, SiteProfile, get_google_drive_file_id
 
 
 class ProjectSerializer(serializers.ModelSerializer):
@@ -58,6 +58,11 @@ class AboutSerializer(serializers.ModelSerializer):
         fields = ("mode", "heading", "introduction", "description", "profile_image_url")
 
     def get_profile_image_url(self, obj):
+        if obj.profile_image_url:
+            drive_file_id = get_google_drive_file_id(obj.profile_image_url)
+            if drive_file_id:
+                return f"https://drive.google.com/thumbnail?id={drive_file_id}&sz=w1600"
+            return obj.profile_image_url
         if not obj.profile_image:
             return None
         request = self.context.get("request")
