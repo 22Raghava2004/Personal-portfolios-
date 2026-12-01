@@ -112,9 +112,16 @@ class Skill(PublishedModel):
 
 
 class Post(PublishedModel):
+    MEDIA_ASPECT_RATIO_CHOICES = Project.MEDIA_ASPECT_RATIO_CHOICES
     mode = models.CharField(max_length=12, choices=Project.MODE_CHOICES)
     title = models.CharField(max_length=180)
     body = models.TextField()
+    media_aspect_ratio = models.CharField(
+        max_length=5,
+        choices=MEDIA_ASPECT_RATIO_CHOICES,
+        default="16:9",
+        help_text="Choose the shape that matches this post's cover image.",
+    )
     cover_image = models.ImageField(upload_to="posts/", blank=True)
     cover_image_drive_url = models.URLField(
         blank=True,

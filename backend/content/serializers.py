@@ -39,7 +39,7 @@ class PostSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Post
-        fields = ("id", "mode", "title", "body", "cover_image", "cover_image_drive_url", "cover_image_url", "published_on", "sort_order")
+        fields = ("id", "mode", "title", "body", "media_aspect_ratio", "cover_image", "cover_image_drive_url", "cover_image_url", "published_on", "sort_order")
 
     def get_cover_image_url(self, obj):
         if obj.cover_image_drive_url:

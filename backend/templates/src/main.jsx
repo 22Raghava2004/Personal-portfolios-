@@ -275,6 +275,7 @@ function App() {
   const [site, setSite] = useState(null);
   const [loading, setLoading] = useState(true);
   const [selectedProject, setSelectedProject] = useState(null);
+  const [selectedPost, setSelectedPost] = useState(null);
 
   function navigateTo(nextPath) {
     if (window.location.pathname !== nextPath) window.history.pushState({}, "", nextPath);
@@ -412,7 +413,9 @@ function App() {
             </div>
             <div className="posts-grid">
               {posts.map((post, i) =>
-                <motion.article className="post-card" key={post.id}
+                <motion.article className="post-card" key={post.id} role="button" tabIndex={0}
+                  onClick={() => setSelectedPost(post)}
+                  onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelectedPost(post); } }}
                   initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }} transition={{ ...transition, delay: i * 0.04 }}>
                   {post.cover_image_url && <img src={post.cover_image_url} alt={post.title} loading="lazy"/>}
@@ -425,9 +428,13 @@ function App() {
 
           <section className="content-section about-section" id="about">
             <span className="eyebrow">04 / ABOUT</span>
-            <div className="about-content">
-              <h2>{about?.heading || "A little about me."}</h2>
-              <div><p>{about?.introduction || "I'm Raghava."}</p><p>{about?.description || "I enjoy turning ideas into thoughtful digital experiences."}</p></div>
+            <div className={`about-content ${about?.profile_image_url ? "has-profile-image" : ""}`}>
+              {about?.profile_image_url && <img className="about-profile-image" src={about.profile_image_url} alt={about?.introduction || "Profile"} loading="lazy"/>}
+              <div className="about-copy">
+                <h2>{about?.heading || "A little about me."}</h2>
+                <p>{about?.introduction || "I'm Raghava."}</p>
+                <p>{about?.description || "I enjoy turning ideas into thoughtful digital experiences."}</p>
+              </div>
             </div>
           </section>
 
@@ -435,13 +442,15 @@ function App() {
             <span className="eyebrow">05 / CONTACT</span>
             <h2>Have an idea?<br/><span>Let's build it.</span></h2>
             {site?.contact_email && <a className="contact-link" href={`mailto:${site.contact_email}`}>Get in touch <ArrowUpRight size={18}/></a>}
+            {(site?.linkedin_url || site?.github_url) && <div className="contact-social-links">
+              {site?.linkedin_url && <a href={site.linkedin_url} aria-label="LinkedIn" target="_blank" rel="noreferrer"><Linkedin/></a>}
+              {site?.github_url && <a href={site.github_url} aria-label="GitHub" target="_blank" rel="noreferrer"><Github/></a>}
+            </div>}
             <div className="footer-line">
               <span>{site?.location || "INDIA"}</span>
               <span>© {new Date().getFullYear()} {site?.site_title || "Raghava"}</span>
               <div className="social-links">
                 {site?.instagram_url && <a href={site.instagram_url} aria-label="Instagram"><Instagram/></a>}
-                {site?.linkedin_url && <a href={site.linkedin_url} aria-label="LinkedIn"><Linkedin/></a>}
-                {site?.github_url && <a href={site.github_url} aria-label="GitHub"><Github/></a>}
               </div>
             </div>
           </section>
@@ -467,6 +476,21 @@ function App() {
             <h2>{selectedProject.title}</h2><p>{selectedProject.description}</p>
             {selectedProject.project_url && <a href={selectedProject.project_url} target="_blank" rel="noreferrer">View project <ArrowUpRight size={16}/></a>}
           </motion.div>
+        </motion.div>}
+      </AnimatePresence>
+      <AnimatePresence>
+        {selectedPost && <motion.div className="modal-overlay" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}
+          onClick={() => setSelectedPost(null)}>
+          <motion.article className="project-modal post-modal" initial={{y:18,opacity:0}} animate={{y:0,opacity:1}} exit={{y:12,opacity:0}}
+            onClick={event => event.stopPropagation()}>
+            <button className="modal-close" onClick={() => setSelectedPost(null)} aria-label="Close post"><X/></button>
+            {selectedPost.cover_image_url && <div className={`post-modal-media ${selectedPost.media_aspect_ratio === "9:16" ? "portrait" : "landscape"}`}>
+              <img className="post-modal-cover" src={selectedPost.cover_image_url} alt={selectedPost.title}/>
+            </div>}
+            <div className="eyebrow">{selectedPost.published_on || "UPDATE"}</div>
+            <h2>{selectedPost.title}</h2>
+            <p className="post-modal-body">{selectedPost.body}</p>
+          </motion.article>
         </motion.div>}
       </AnimatePresence>
     </div>
