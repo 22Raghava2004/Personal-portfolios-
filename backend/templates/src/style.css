@@ -163,6 +163,10 @@ a { color: inherit; text-decoration: none; }
 .project-modal-media.landscape { aspect-ratio: 16 / 9; }
 .project-modal-media.portrait { width: min(100%, calc(90vh * 9 / 16)); aspect-ratio: 9 / 16; margin-left: auto; margin-right: auto; }
 .project-modal-media img, .project-modal-media video, .project-modal-media iframe { display: block; width: 100%; height: 100%; object-fit: contain; border: 0; }
+.project-detail-carousel-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; margin: 14px 0 22px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .12em; }
+.project-detail-carousel-dots { display: flex; gap: 7px; margin-left: 6px; }
+.project-detail-carousel-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 9px; background: var(--line); transition: width .2s, background .2s; }
+.project-detail-carousel-dots button.active { width: 23px; background: var(--purple); }
 .project-modal h2 { font: 700 32px 'Space Grotesk',sans-serif; }
 .project-modal p { color: var(--muted); line-height: 1.7; }
 .post-modal { width: min(760px,100%); }

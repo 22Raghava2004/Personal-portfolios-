@@ -96,6 +96,36 @@ class Project(PublishedModel):
         return f"[{self.mode}] {self.title}"
 
 
+class ProjectGalleryImage(models.Model):
+    project = models.ForeignKey(Project, related_name="gallery_images", on_delete=models.CASCADE)
+    sort_order = models.PositiveIntegerField(default=0)
+    image = models.ImageField(upload_to="projects/gallery/", blank=True)
+    drive_image_url = models.URLField(
+        blank=True,
+        help_text="Google Drive share link. Set General access to Anyone with the link (Viewer).",
+    )
+
+    class Meta:
+        ordering = ("sort_order", "id")
+
+    def clean(self):
+        super().clean()
+        if bool(self.image) == bool(self.drive_image_url):
+            raise ValidationError("Provide exactly one uploaded image or Google Drive image link.")
+        if self.drive_image_url and not get_google_drive_file_id(self.drive_image_url):
+            raise ValidationError({
+                "drive_image_url": "Enter a Google Drive file link such as https://drive.google.com/file/d/FILE_ID/view"
+            })
+
+    @property
+    def drive_image_embed_url(self):
+        file_id = get_google_drive_file_id(self.drive_image_url)
+        return f"https://drive.google.com/thumbnail?id={file_id}&sz=w1600" if file_id else None
+
+    def __str__(self):
+        return f"Image for {self.project}"
+
+
 class Skill(PublishedModel):
     mode = models.CharField(max_length=12, choices=Project.MODE_CHOICES)
     name = models.CharField(max_length=100)

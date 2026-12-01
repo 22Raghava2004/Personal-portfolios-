@@ -261,6 +261,48 @@ function HomeProjectCarousel({ projects, onOpen }) {
   );
 }
 
+function ProjectDetailCarousel({ project }) {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const slides = [
+    ...(project.media_url ? [{ id: "cover", media_url: project.media_url, media_kind: project.media_kind }] : []),
+    ...(project.gallery_images || []).map(image => ({ ...image, media_kind: "image" })),
+  ];
+  useEffect(() => setCurrentIndex(0), [project.id]);
+  if (!slides.length) return null;
+
+  const slide = slides[currentIndex] || slides[0];
+  const isPortrait = project.media_aspect_ratio === "9:16";
+  const goTo = index => setCurrentIndex((index + slides.length) % slides.length);
+
+  return (
+    <div className="project-detail-carousel">
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div key={slide.id} className={`project-modal-media ${isPortrait ? "portrait" : "landscape"}`}
+          initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }}
+          transition={{ duration: 0.24 }}>
+          {slide.media_kind === "drive"
+            ? <iframe src={slide.media_url} title={`${project.title} video`} allow="autoplay; encrypted-media" allowFullScreen/>
+            : slide.media_kind === "video"
+              ? <video src={slide.media_url} controls autoPlay muted loop playsInline/>
+              : <img src={slide.image_url || slide.media_url} alt={`${project.title} image ${currentIndex + 1}`} loading={currentIndex === 0 ? "eager" : "lazy"}/>}
+        </motion.div>
+      </AnimatePresence>
+      {slides.length > 1 && <div className="project-detail-carousel-controls">
+        <button type="button" className="carousel-arrow" onClick={() => goTo(currentIndex - 1)} aria-label="Previous project image">←</button>
+        <span>{String(currentIndex + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}</span>
+        <button type="button" className="carousel-arrow" onClick={() => goTo(currentIndex + 1)} aria-label="Next project image">→</button>
+        <div className="project-detail-carousel-dots" aria-label="Choose project image">
+          {slides.map((item, index) => <button key={item.id} type="button"
+            className={index === currentIndex ? "active" : ""}
+            aria-label={`Show image ${index + 1}`}
+            aria-current={index === currentIndex ? "true" : undefined}
+            onClick={() => goTo(index)}/>) }
+        </div>
+      </div>}
+    </div>
+  );
+}
+
 function App() {
   const [path, setPath] = useState(window.location.pathname);
   const isProjectPage = path === "/projects/creative" || path === "/projects/developer";
@@ -464,15 +506,7 @@ function App() {
           <motion.div className="project-modal" initial={{y:18,opacity:0}} animate={{y:0,opacity:1}} exit={{y:12,opacity:0}}
             onClick={e => e.stopPropagation()}>
             <button className="modal-close" onClick={() => setSelectedProject(null)}><X/></button>
-            {selectedProject.media_url && <div
-              className={`project-modal-media ${selectedProject.media_aspect_ratio === "9:16" ? "portrait" : "landscape"}`}
-            >
-              {selectedProject.media_kind === "drive"
-                ? <iframe src={selectedProject.media_url} title={`${selectedProject.title} video`} allow="autoplay; encrypted-media" allowFullScreen/>
-                : selectedProject.media_kind === "video"
-                  ? <video src={selectedProject.media_url} controls autoPlay muted loop playsInline/>
-                  : <img src={selectedProject.media_url} alt={selectedProject.title}/>}
-            </div>}
+            <ProjectDetailCarousel project={selectedProject}/>
             <h2>{selectedProject.title}</h2><p>{selectedProject.description}</p>
             {selectedProject.project_url && <a href={selectedProject.project_url} target="_blank" rel="noreferrer">View project <ArrowUpRight size={16}/></a>}
           </motion.div>

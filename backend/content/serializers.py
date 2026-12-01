@@ -5,10 +5,11 @@ from .models import Project, Skill, Post, AboutContent, SiteProfile, get_google_
 class ProjectSerializer(serializers.ModelSerializer):
     media_url = serializers.SerializerMethodField()
     media_kind = serializers.SerializerMethodField()
+    gallery_images = serializers.SerializerMethodField()
 
     class Meta:
         model = Project
-        fields = ("id", "mode", "title", "media_aspect_ratio", "year", "description", "image", "video", "drive_video_url", "drive_image_url", "media_url", "media_kind", "project_url", "sort_order")
+        fields = ("id", "mode", "title", "media_aspect_ratio", "year", "description", "image", "video", "drive_video_url", "drive_image_url", "media_url", "media_kind", "gallery_images", "project_url", "sort_order")
 
     def get_media_url(self, obj):
         if obj.mode == Project.CREATIVE and obj.drive_video_url:
@@ -26,6 +27,21 @@ class ProjectSerializer(serializers.ModelSerializer):
         if obj.mode == Project.CREATIVE and obj.drive_video_url:
             return "drive"
         return "video" if obj.mode == Project.CREATIVE and obj.video else "image"
+
+    def get_gallery_images(self, obj):
+        request = self.context.get("request")
+        images = []
+        for gallery_image in obj.gallery_images.all():
+            if gallery_image.drive_image_url:
+                image_url = gallery_image.drive_image_embed_url
+            elif gallery_image.image:
+                image_url = gallery_image.image.url
+                if request:
+                    image_url = request.build_absolute_uri(image_url)
+            else:
+                continue
+            images.append({"id": gallery_image.id, "image_url": image_url})
+        return images
 
 
 class SkillSerializer(serializers.ModelSerializer):

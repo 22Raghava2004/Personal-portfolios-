@@ -1,9 +1,17 @@
 from django.contrib import admin
-from .models import Project, Skill, Post, AboutContent, SiteProfile
+from .models import Project, ProjectGalleryImage, Skill, Post, AboutContent, SiteProfile
+
+
+class ProjectGalleryImageInline(admin.TabularInline):
+    model = ProjectGalleryImage
+    extra = 1
+    fields = ("sort_order", "image", "drive_image_url")
+    ordering = ("sort_order", "id")
 
 
 @admin.register(Project)
 class ProjectAdmin(admin.ModelAdmin):
+    inlines = (ProjectGalleryImageInline,)
     list_display = ("title", "mode", "media_aspect_ratio", "sort_order", "is_published")
     list_filter = ("mode", "media_aspect_ratio", "is_published")
     search_fields = ("title", "description")

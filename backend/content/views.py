@@ -21,7 +21,7 @@ class ProjectList(ModeListMixin, generics.ListAPIView):
     serializer_class = ProjectSerializer
 
     def get_queryset(self):
-        queryset = super().get_queryset()
+        queryset = super().get_queryset().prefetch_related("gallery_images")
         limit = self.request.query_params.get("limit")
         if limit and limit.isdecimal():
             return queryset[:min(int(limit), 100)]
